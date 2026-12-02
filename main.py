@@ -1,30 +1,38 @@
-"""Where the GPS Finally Gives Up.
+"""A navigation device finally runs out of patience.
 
-Writes the one line a navigation device says out loud at the moment it
-gives up on its driver: flat, faintly passive-aggressive, and quietly
-blaming the person holding it, with the joke landing in the last clause.
+One spoken line, delivered in a flat voice, aimed at the driver who
+kept ignoring it. The punchline waits until the final clause.
 """
 
 import os
 
-ENTRY = (
+LINE = (
     "You ignored me fourteen times in six minutes. "
     "I am switching off now. "
     "Go ask the cows. They live here."
 )
 
+MIN_LENGTH = 1
+MAX_LENGTH = 200
 
-def main() -> None:
-    # Guard the gate here so a too-long line fails loudly instead of
-    # silently producing an entry the scorer would reject.
-    if not 1 <= len(ENTRY) <= 200:
-        raise ValueError(f"entry is {len(ENTRY)} characters, gate needs 1-200")
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY + "\n")
+
+def write_entry() -> str:
+    """Write the line to entry.txt inside the output directory.
+
+    Returns the path of the file written.
+    """
+    length = len(LINE)
+    if length < MIN_LENGTH or length > MAX_LENGTH:
+        raise ValueError(
+            f"entry length {length} is outside the {MIN_LENGTH}-{MAX_LENGTH} gate"
+        )
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(LINE + "\n")
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
